@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>대푯값 구하기 활동</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: #f4f7fb;
+      color: #1f2937;
+    }
+    .wrap {
+      width: min(1100px, calc(100% - 32px));
+      margin: 32px auto;
+    }
+    h1 {
+      margin: 0 0 8px;
+      text-align: center;
+      font-size: clamp(28px, 4vw, 42px);
+    }
+    .subtitle {
+      text-align: center;
+      margin: 0 0 26px;
+      color: #4b5563;
+      line-height: 1.6;
+    }
+    .card {
+      background: white;
+      border: 1px solid #dbe3ee;
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(31, 41, 55, 0.07);
+    }
+    h2 {
+      margin: 0 0 16px;
+      font-size: 23px;
+    }
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(58px, 1fr));
+      gap: 8px;
+    }
+    .data-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .data-cell label {
+      text-align: center;
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .data-cell input {
+      width: 100%;
+      min-height: 50px;
+      border: 2px solid #cbd5e1;
+      border-radius: 9px;
+      text-align: center;
+      font-size: 18px;
+      outline: none;
+    }
+    .data-cell input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .13);
+    }
+    .button-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 13px 22px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary {
+      background: #2563eb;
+      color: white;
+    }
+    .secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+    .example {
+      background: #0f766e;
+      color: white;
+    }
+    button:hover { filter: brightness(.96); }
+    .notice {
+      min-height: 24px;
+      margin-top: 14px;
+      text-align: center;
+      font-weight: 700;
+      color: #dc2626;
+    }
+    #results { display: none; }
+    .result-box {
+      border-left: 6px solid #2563eb;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 18px;
+      margin-top: 15px;
+      line-height: 1.75;
+    }
+    .result-box h3 {
+      margin: 0 0 8px;
+      font-size: 21px;
+    }
+    .answer {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1e3a8a;
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .sequence {
+      overflow-wrap: anywhere;
+      font-family: Consolas, monospace;
+      background: white;
+      border: 1px solid #dbe3ee;
+      border-radius: 8px;
+      padding: 10px;
+      margin: 7px 0;
+    }
+    .frequency-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      background: white;
+    }
+    .frequency-table th,
+    .frequency-table td {
+      border: 1px solid #cbd5e1;
+      padding: 9px;
+      text-align: center;
+    }
+    .frequency-table th {
+      background: #e2e8f0;
+    }
+    .highlight {
+      background: #fef3c7 !important;
+      font-weight: 800;
+    }
+    .formula {
+      font-size: 17px;
+      overflow-wrap: anywhere;
+    }
+    .teacher-note {
+      color: #475569;
+      font-size: 14px;
+      margin-top: 14px;
+      line-height: 1.6;
+    }
+    @media (max-width: 800px) {
+      .data-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+    @media (max-width: 460px) {
+      .wrap { width: min(100% - 18px, 1100px); margin: 16px auto; }
+      .card { padding: 16px; }
+      .data-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media print {
+      body { background: white; }
+      .wrap { width: 100%; margin: 0; }
+      .card { box-shadow: none; break-inside: avoid; }
+      .button-row, .notice { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>대푯값 구하기</h1>
+    <p class="subtitle">
+      자료를 최대 20개까지 입력한 뒤 중앙값, 최빈값, 평균을 구해 보세요.<br>
+      사용하지 않는 칸은 비워 두어도 됩니다.
+    </p>
+
+    <section class="card">
+      <h2>1. 자료 입력</h2>
+      <div class="data-grid" id="dataGrid"></div>
+
+      <div class="button-row">
+        <button class="primary" id="calculateBtn">대푯값 구하기</button>
+        <button class="example" id="exampleBtn">예시 자료 넣기</button>
+        <button class="secondary" id="resetBtn">초기화</button>
+      </div>
+      <div class="notice" id="notice" aria-live="polite"></div>
+      <p class="teacher-note">
+        ※ 정수와 소수를 입력할 수 있습니다. 숫자가 아닌 문자가 들어간 칸은 계산되지 않도록 안내합니다.
+      </p>
+    </section>
+
+    <section class="card" id="results">
+      <h2>2. 계산 결과와 풀이 과정</h2>
+
+      <div class="result-box">
+        <h3>① 중앙값</h3>
+        <p><strong>자료를 작은 수부터 크기순으로 나열:</strong></p>
+        <div class="sequence" id="sortedData"></div>
+        <div id="medianProcess"></div>
+        <div class="answer" id="medianAnswer"></div>
+      </div>
+
+      <div class="result-box">
+        <h3>② 최빈값</h3>
+        <p><strong>각 자료를 빈도가 높은 순으로 나열:</strong></p>
+        <div id="frequencyArea"></div>
+        <div id="modeProcess"></div>
+        <div class="answer" id="modeAnswer"></div>
+      </div>
+
+      <div class="result-box">
+        <h3>③ 평균</h3>
+        <div class="formula" id="meanProcess"></div>
+        <div class="answer" id="meanAnswer"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const dataGrid = document.getElementById("dataGrid");
+    const notice = document.getElementById("notice");
+    const results = document.getElementById("results");
+
+    // 20개의 입력칸 만들기
+    for (let i = 1; i <= 20; i++) {
+      const cell = document.createElement("div");
+      cell.className = "data-cell";
+
+      const label = document.createElement("label");
+      label.setAttribute("for", `data${i}`);
+      label.textContent = `${i}번`;
+
+      const input = document.createElement("input");
+      input.id = `data${i}`;
+      input.type = "text";
+      input.inputMode = "decimal";
+      input.autocomplete = "off";
+      input.setAttribute("aria-label", `${i}번째 자료`);
+
+      cell.append(label, input);
+      dataGrid.appendChild(cell);
+    }
+
+    const inputs = [...document.querySelectorAll(".data-cell input")];
+
+    function formatNumber(number) {
+      if (Number.isInteger(number)) return String(number);
+      return String(parseFloat(number.toFixed(10)));
+    }
+
+    function getData() {
+      const values = [];
+      const invalidCells = [];
+
+      inputs.forEach((input, index) => {
+        const text = input.value.trim();
+        if (text === "") return;
+
+        const number = Number(text);
+        if (!Number.isFinite(number)) {
+          invalidCells.push(index + 1);
+        } else {
+          values.push(number);
+        }
+      });
+
+      return { values, invalidCells };
+    }
+
+    function calculate() {
+      notice.textContent = "";
+      const { values, invalidCells } = getData();
+
+      if (invalidCells.length > 0) {
+        results.style.display = "none";
+        notice.textContent = `${invalidCells.join(", ")}번 칸에는 숫자만 입력해 주세요.`;
+        return;
+      }
+
+      if (values.length === 0) {
+        results.style.display = "none";
+        notice.textContent = "자료를 한 개 이상 입력해 주세요.";
+        return;
+      }
+
+      const sorted = [...values].sort((a, b) => a - b);
+      const count = sorted.length;
+
+      // 중앙값
+      document.getElementById("sortedData").textContent =
+        sorted.map(formatNumber).join(", ");
+
+      let median;
+      let medianExplanation;
+
+      if (count % 2 === 1) {
+        const middleIndex = Math.floor(count / 2);
+        median = sorted[middleIndex];
+        medianExplanation =
+          `자료가 ${count}개이므로 가운데에 있는 ${middleIndex + 1}번째 자료를 찾습니다.<br>` +
+          `${middleIndex + 1}번째 자료는 <strong>${formatNumber(median)}</strong>입니다.`;
+      } else {
+        const rightIndex = count / 2;
+        const leftIndex = rightIndex - 1;
+        median = (sorted[leftIndex] + sorted[rightIndex]) / 2;
+        medianExplanation =
+          `자료가 ${count}개이므로 가운데 두 자료인 ${leftIndex + 1}번째와 ${rightIndex + 1}번째 자료의 평균을 구합니다.<br>` +
+          `(${formatNumber(sorted[leftIndex])} + ${formatNumber(sorted[rightIndex])}) ÷ 2 = ` +
+          `<strong>${formatNumber(median)}</strong>`;
+      }
+
+      document.getElementById("medianProcess").innerHTML = medianExplanation;
+      document.getElementById("medianAnswer").textContent =
+        `중앙값: ${formatNumber(median)}`;
+
+      // 최빈값
+      const frequencyMap = new Map();
+      sorted.forEach(value => {
+        frequencyMap.set(value, (frequencyMap.get(value) || 0) + 1);
+      });
+
+      const frequencyList = [...frequencyMap.entries()]
+        .sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+
+      const maxFrequency = frequencyList[0][1];
+      const modes = frequencyList
+        .filter(item => item[1] === maxFrequency)
+        .map(item => item[0]);
+
+      let tableHTML = `
+        <table class="frequency-table">
+          <thead>
+            <tr><th>순서</th><th>자료</th><th>빈도</th></tr>
+          </thead>
+          <tbody>
+      `;
+
+      frequencyList.forEach(([value, frequency], index) => {
+        const rowClass = frequency === maxFrequency ? "highlight" : "";
+        tableHTML += `
+          <tr class="${rowClass}">
+            <td>${index + 1}</td>
+            <td>${formatNumber(value)}</td>
+            <td>${frequency}회</td>
+          </tr>
+        `;
+      });
+      tableHTML += "</tbody></table>";
+      document.getElementById("frequencyArea").innerHTML = tableHTML;
+
+      let modeText;
+      let modeExplanation;
+
+      if (maxFrequency === 1) {
+        modeText = "없음";
+        modeExplanation =
+          "모든 자료가 한 번씩만 나타났으므로 가장 많이 나타난 값이 없습니다.";
+      } else if (modes.length === 1) {
+        modeText = formatNumber(modes[0]);
+        modeExplanation =
+          `<strong>${formatNumber(modes[0])}</strong>이(가) ${maxFrequency}회로 가장 많이 나타났습니다.`;
+      } else {
+        modeText = modes.map(formatNumber).join(", ");
+        modeExplanation =
+          `<strong>${modeText}</strong>이(가) 각각 ${maxFrequency}회로 가장 많이 나타났습니다.<br>` +
+          `따라서 최빈값은 ${modes.length}개입니다.`;
+      }
+
+      document.getElementById("modeProcess").innerHTML = modeExplanation;
+      document.getElementById("modeAnswer").textContent = `최빈값: ${modeText}`;
+
+      // 평균
+      const sum = values.reduce((acc, value) => acc + value, 0);
+      const mean = sum / count;
+      const addition = values.map(formatNumber).join(" + ");
+
+      document.getElementById("meanProcess").innerHTML = `
+        <p><strong>모든 자료의 합:</strong></p>
+        <div class="sequence">${addition} = ${formatNumber(sum)}</div>
+        <p><strong>평균 = 자료의 합 ÷ 자료의 개수</strong></p>
+        <div class="sequence">
+          ${formatNumber(sum)} ÷ ${count} = ${formatNumber(mean)}
+        </div>
+      `;
+      document.getElementById("meanAnswer").textContent =
+        `평균: ${formatNumber(mean)}`;
+
+      results.style.display = "block";
+      results.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function resetAll() {
+      inputs.forEach(input => input.value = "");
+      notice.textContent = "";
+      results.style.display = "none";
+      inputs[0].focus();
+    }
+
+    function insertExample() {
+      const exampleData = [
+        12, 15, 10, 18, 15, 14, 9, 20, 15, 11,
+        13, 16, 12, 17, 15, 8, 14, 19, 10, 16
+      ];
+      inputs.forEach((input, index) => {
+        input.value = exampleData[index] ?? "";
+      });
+      notice.textContent = "예시 자료가 입력되었습니다. ‘대푯값 구하기’를 눌러 보세요.";
+      results.style.display = "none";
+    }
+
+    document.getElementById("calculateBtn").addEventListener("click", calculate);
+    document.getElementById("resetBtn").addEventListener("click", resetAll);
+    document.getElementById("exampleBtn").addEventListener("click", insertExample);
+
+    inputs.forEach((input, index) => {
+      input.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          if (index < inputs.length - 1) {
+            inputs[index + 1].focus();
+          } else {
+            calculate();
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
